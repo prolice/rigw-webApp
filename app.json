@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "RIGW Judo",
+    "slug": "rigw-webapp",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "rigw",
+    "userInterfaceStyle": "light",
+    "primaryColor": "#E8001B",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#0A0A0A"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "be.rigw.judo"
+    },
+    "android": {
+      "package": "be.rigw.judo",
+      "adaptiveIcon": {
+        "backgroundColor": "#0A0A0A"
+      }
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "extra": {
+      "defaultApiBase": "https://www.rigw.be/wp-json"
+    }
+  }
+}
