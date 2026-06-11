@@ -3,7 +3,14 @@
     "allow": [
       "Bash(git add *)",
       "Bash(git commit -q -m ' *)",
-      "Bash(git push *)"
+      "Bash(git push *)",
+      "Bash(npx eas *)",
+      "Bash(mkdir -p assets)",
+      "Bash(python3 -)",
+      "Bash(npx tsc *)",
+      "Bash(npx expo *)",
+      "Bash(python3 -c \"import qrcode; print\\('qrcode', qrcode.__version__\\)\")",
+      "Bash(python3 -c \"import segno; print\\('segno'\\)\")"
     ]
   }
 }

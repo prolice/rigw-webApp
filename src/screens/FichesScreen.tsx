@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -19,6 +19,7 @@ export default function FichesScreen({ navigation }: Props) {
   const [pages, setPages] = useState(1);
   const [page, setPage] = useState(1);
   const [q, setQ] = useState('');
+  const [query, setQuery] = useState(''); // terme effectivement validé (bouton loupe / entrée)
   const [expired, setExpired] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -49,44 +50,54 @@ export default function FichesScreen({ navigation }: Props) {
     []
   );
 
-  // Recherche débouncée : revient en page 1.
-  const debounce = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // La recherche ne se déclenche que sur validation (bouton loupe / touche entrée)
+  // ou sur changement de filtre. Revient en page 1.
   useEffect(() => {
-    if (debounce.current) clearTimeout(debounce.current);
-    debounce.current = setTimeout(() => load({ page: 1, search: q, expired }), 350);
-    return () => {
-      if (debounce.current) clearTimeout(debounce.current);
-    };
-  }, [q, expired, load]);
+    load({ page: 1, search: query, expired });
+  }, [query, expired, load]);
+
+  const submitSearch = () => setQuery(q.trim());
 
   // Rechargement au retour sur l'écran (après édition).
   useFocusEffect(
     useCallback(() => {
-      load({ page, search: q, expired }, true);
+      load({ page, search: query, expired }, true);
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
   );
 
-  const go = (p: number) => load({ page: p, search: q, expired });
+  const go = (p: number) => load({ page: p, search: query, expired });
 
   return (
     <Screen
       loading={loading}
       error={error}
-      onRetry={() => load({ page, search: q, expired })}
+      onRetry={() => load({ page, search: query, expired })}
       refreshing={refreshing}
-      onRefresh={() => load({ page, search: q, expired }, true)}
+      onRefresh={() => load({ page, search: query, expired }, true)}
     >
       <Title>Effectifs</Title>
 
-      <TextInput
-        style={styles.search}
-        value={q}
-        onChangeText={setQ}
-        placeholder="Rechercher (nom, licence)…"
-        placeholderTextColor={colors.textMuted}
-        autoCapitalize="none"
-      />
+      <View style={styles.searchRow}>
+        <TextInput
+          style={styles.search}
+          value={q}
+          onChangeText={setQ}
+          onSubmitEditing={submitSearch}
+          returnKeyType="search"
+          placeholder="Rechercher (nom, licence)…"
+          placeholderTextColor={colors.textMuted}
+          autoCapitalize="none"
+        />
+        <Pressable
+          onPress={submitSearch}
+          accessibilityRole="button"
+          accessibilityLabel="Lancer la recherche"
+          style={({ pressed }) => [styles.searchBtn, pressed && { opacity: 0.85 }]}
+        >
+          <Body style={styles.searchBtnIcon}>🔍</Body>
+        </Pressable>
+      </View>
 
       <View style={styles.filters}>
         <Button
@@ -145,7 +156,9 @@ export default function FichesScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
+  searchRow: { flexDirection: 'row', gap: spacing.sm, alignItems: 'stretch' },
   search: {
+    flex: 1,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.md,
@@ -155,6 +168,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     color: colors.textPrimary,
   },
+  searchBtn: {
+    width: 52,
+    borderRadius: radius.md,
+    backgroundColor: colors.red,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  searchBtnIcon: { fontSize: 20, color: colors.textOnRed },
   filters: { flexDirection: 'row', gap: spacing.sm },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm },
   tags: { flexDirection: 'row', gap: spacing.xs, flexShrink: 0 },

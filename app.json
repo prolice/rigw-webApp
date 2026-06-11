@@ -7,7 +7,9 @@
     "scheme": "rigw",
     "userInterfaceStyle": "light",
     "primaryColor": "#E8001B",
+    "icon": "./assets/icon.png",
     "splash": {
+      "image": "./assets/splash.png",
       "resizeMode": "contain",
       "backgroundColor": "#0A0A0A"
     },
@@ -16,22 +18,30 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "be.rigw.judo"
+      "bundleIdentifier": "be.rigw.judo",
+      "buildNumber": "1"
     },
     "android": {
       "package": "be.rigw.judo",
+      "versionCode": 1,
       "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0A0A0A"
       }
     },
     "web": {
-      "bundler": "metro"
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png"
     },
     "extra": {
-      "defaultApiBase": "https://www.rigw.be/wp-json"
+      "defaultApiBase": "https://www.rigw.be/wp-json",
+      "eas": {
+        "projectId": "52f3ed29-9b04-4ad9-a35f-a2c2c297dd92"
+      }
     },
     "plugins": [
       "@react-native-community/datetimepicker"
-    ]
+    ],
+    "owner": "prolice"
   }
 }
