@@ -2,12 +2,12 @@ import { request } from '@/api/client';
 import type { JccCompetition, JccRegistration } from '@/types';
 
 /**
- * Compétitions (CPT public jcc_competition). Le champ `jcc_details` n'est rempli
- * que pour les utilisateurs `manage_options` (null sinon).
+ * Compétitions à venir, triées chronologiquement (la prochaine en tête).
+ * Endpoint public ; l'objet `details` (frais, contact…) n'est rempli que pour le staff.
  */
-export function listCompetitions(): Promise<JccCompetition[]> {
-  return request<JccCompetition[]>('/wp/v2/jcc_competition', {
-    query: { per_page: 50, orderby: 'date', order: 'desc', _fields: 'id,date,link,title,excerpt,jcc_details' },
+export function listUpcomingCompetitions(): Promise<JccCompetition[]> {
+  return request<JccCompetition[]>('/jcc/v1/competitions', {
+    query: { upcoming: 1, per_page: 100 },
   });
 }
 

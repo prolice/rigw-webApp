@@ -71,6 +71,15 @@ export interface JcrFiche {
   owner: number;
 }
 
+/** Réponse paginée de /jcr/v1/fiches. */
+export interface FichesPage {
+  items: JcrFiche[];
+  total: number;
+  page: number;
+  per_page: number;
+  pages: number;
+}
+
 // ===== JSP — planning (/jsp/v1/*) =====
 export interface Sensei {
   id: number;
@@ -110,6 +119,15 @@ export interface AssignmentsResponse {
   courses: PlanningCourse[];
 }
 
+export interface WeekDay {
+  date: string;
+  courses: PlanningCourse[];
+}
+export interface WeekResponse {
+  start: string;
+  days: WeekDay[];
+}
+
 // ===== JCC — compétitions (/wp/v2/jcc_competition) =====
 export interface WpRendered {
   rendered: string;
@@ -133,13 +151,17 @@ export interface JccCompetitionDetails {
   notes?: string;
 }
 
+// Forme renvoyée par l'endpoint jcc/v1/competitions (titre = string brut).
 export interface JccCompetition {
   id: number;
-  date: string;
+  title: string;
   link: string;
-  title: WpRendered;
-  excerpt?: WpRendered;
-  jcc_details?: JccCompetitionDetails | null; // null pour les non-admins
+  start_date: string;
+  end_date: string;
+  location: string;
+  city: string;
+  deadline: string;
+  details: JccCompetitionDetails | null; // rempli pour le staff uniquement
 }
 
 export interface JccRegistration {

@@ -4,4 +4,5 @@ import type { JcrFiche } from '@/types';
 export type FichesStackParamList = {
   FichesList: undefined;
   FicheDetail: { jid: string; preview?: JcrFiche };
+  FicheEdit: { jid: string; fiche: JcrFiche };
 };

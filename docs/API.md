@@ -25,26 +25,34 @@ Base utilisable indifféremment en `…/wp-json` ou `…/?rest_route=`.
 
 ## JCR — Effectifs (cap `jcr_view_fiches`)
 
-| Méthode | Route | Réponse |
-|---------|-------|---------|
-| `GET` | `/jcr/v1/fiches` | `JcrFiche[]` — `{id, identity, profile, owner}` |
-| `GET` | `/jcr/v1/fiches/{jid}` | `JcrFiche` |
-| `GET` | `/wp/v2/jcr_group` | CPT groupes/cours (route verrouillée par capacité) |
-
-## JSP — Planning Sensei (cap `jcr_view_fiches`)
-
 | Méthode | Route | Param | Réponse |
 |---------|-------|-------|---------|
-| `GET` | `/jsp/v1/senseis` | — | `{id, name}[]` |
+| `GET` | `/jcr/v1/fiches` | `page`, `per_page` (≤100), `search`, `expired` (1) | `{items:JcrFiche[], total, page, per_page, pages}` |
+| `GET` | `/jcr/v1/fiches/{jid}` | — | `JcrFiche` — `{id, identity, profile, owner}` |
+| `POST`/`PUT`/`PATCH` | `/jcr/v1/fiches/{jid}` | champs profil (partiels) | fiche mise à jour (merge ; identité non modifiable) |
+| `GET` | `/wp/v2/jcr_group` | — | CPT groupes/cours (route verrouillée par capacité) |
+
+## JSP — Planning Sensei (lecture : cap `jcr_view_fiches` ; écriture : admin **ou** son propre compte)
+
+| Méthode | Route | Param/Corps | Réponse |
+|---------|-------|-------|---------|
+| `GET` | `/jsp/v1/senseis` | — | `{id, name}[]` (compte technique « Non Compétiteur » exclu) |
 | `GET` | `/jsp/v1/availability` | `uid?` | `{ uid: {slots:{mon:[…]}, note} }` |
+| `POST` | `/jsp/v1/availability` | `{uid?, slots, note}` | `{uid, availability}` |
 | `GET` | `/jsp/v1/absences` | `uid?` | `{ uid: [{from,to,reason}] }` |
-| `GET` | `/jsp/v1/assignments` | `date` (Y-m-d, **requis**) | `{date, courses:[{course_id,course,time,location,senseis:[{id,name,role,absent}]}]}` |
+| `POST` | `/jsp/v1/absences` | `{uid?, from, to?, reason?}` | `{uid, absences}` |
+| `DELETE` | `/jsp/v1/absences` | `{uid?, index}` | `{uid, absences}` |
+| `GET` | `/jsp/v1/assignments` | `date` (Y-m-d, **requis**) | `{date, courses:[…]}` |
+| `GET` | `/jsp/v1/week` | `date?` (Y-m-d) | `{start, days:[{date, courses:[…]}]}` (7 jours) |
+
+`courses[]` = `{course_id, course, time, location, senseis:[{id,name,role,absent}]}`.
 
 ## JCC — Compétitions
 
 | Méthode | Route | Cap | Notes |
 |---------|-------|-----|-------|
-| `GET` | `/wp/v2/jcc_competition` | public | champ `jcc_details` (dates, lieu, frais, contact…) **non-null seulement** si `manage_options` |
+| `GET` | `/jcc/v1/competitions?upcoming=1` | public | à venir, **triées par date asc** ; `details` (frais, contact…) rempli si `manage_options` |
+| `GET` | `/wp/v2/jcc_competition` | public | champ `jcc_details` non-null seulement si `manage_options` |
 | `GET` | `/wp/v2/jcc_registration` | `manage_options` | inscriptions (route verrouillée) |
 
 ## Codes d'erreur

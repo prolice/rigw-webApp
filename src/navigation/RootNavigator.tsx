@@ -9,6 +9,7 @@ import PlanningScreen from '@/screens/PlanningScreen';
 import SenseisScreen from '@/screens/SenseisScreen';
 import FichesScreen from '@/screens/FichesScreen';
 import FicheDetailScreen from '@/screens/FicheDetailScreen';
+import FicheEditScreen from '@/screens/FicheEditScreen';
 import CompetitionsScreen from '@/screens/CompetitionsScreen';
 import ProfileScreen from '@/screens/ProfileScreen';
 import type { FichesStackParamList } from '@/navigation/types';
@@ -32,6 +33,7 @@ function FichesNavigator() {
     <FichesStack.Navigator screenOptions={headerOptions}>
       <FichesStack.Screen name="FichesList" component={FichesScreen} options={{ headerShown: false }} />
       <FichesStack.Screen name="FicheDetail" component={FicheDetailScreen} options={{ title: 'Fiche' }} />
+      <FichesStack.Screen name="FicheEdit" component={FicheEditScreen} options={{ title: 'Modifier la fiche' }} />
     </FichesStack.Navigator>
   );
 }

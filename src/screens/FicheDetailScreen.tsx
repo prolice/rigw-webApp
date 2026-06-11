@@ -1,24 +1,30 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Badge, Body, Card, Muted, Row, Screen, Subtitle, Title } from '@/components/UI';
+import { Badge, Body, Button, Card, Muted, Row, Screen, Subtitle, Title } from '@/components/UI';
 import { getFiche } from '@/api/jcr';
 import type { JcrFiche } from '@/types';
 import { ApiError } from '@/api/client';
-import { emergencyPhone, ficheName, missingEmergency, statusLabel } from '@/lib/fiche';
+import {
+  emergencyPhone,
+  ficheName,
+  isLicenseExpired,
+  missingEmergency,
+  statusLabel,
+} from '@/lib/fiche';
 import type { FichesStackParamList } from '@/navigation/types';
-import { colors, radius, spacing } from '@/theme/colors';
+import { colors, spacing } from '@/theme/colors';
 
 type Props = NativeStackScreenProps<FichesStackParamList, 'FicheDetail'>;
 
-export default function FicheDetailScreen({ route }: Props) {
+export default function FicheDetailScreen({ route, navigation }: Props) {
   const { jid, preview } = route.params;
   const [fiche, setFiche] = useState<JcrFiche | null>(preview ?? null);
   const [loading, setLoading] = useState(!preview);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    setLoading(true);
     setError(null);
     try {
       setFiche(await getFiche(jid));
@@ -29,9 +35,12 @@ export default function FicheDetailScreen({ route }: Props) {
     }
   }, [jid]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  // Recharge à chaque affichage (notamment au retour de l'écran d'édition).
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load])
+  );
 
   if (!fiche) {
     return <Screen loading={loading} error={error} onRetry={load}>{null}</Screen>;
@@ -39,10 +48,14 @@ export default function FicheDetailScreen({ route }: Props) {
 
   const p = fiche.profile;
   const phone = emergencyPhone(p);
+  const expired = isLicenseExpired(p);
 
   return (
     <Screen loading={loading && !fiche} error={error} onRetry={load}>
-      <Title>{ficheName(fiche)}</Title>
+      <View style={styles.titleRow}>
+        <Title>{ficheName(fiche)}</Title>
+        <Button title="✎ Modifier" variant="outline" onPress={() => navigation.navigate('FicheEdit', { jid, fiche })} />
+      </View>
       <Body style={{ fontWeight: '700', color: colors.redDark }}>{statusLabel(p)}</Body>
 
       {/* Contact d'urgence — priorité absolue */}
@@ -59,18 +72,25 @@ export default function FicheDetailScreen({ route }: Props) {
         )}
       </Card>
 
-      {/* Identité */}
+      {/* Identité + licence */}
       <Card>
         <Subtitle>Identité</Subtitle>
         <Row label="Licence" value={str(fiche.identity?.license)} />
         <Row label="Naissance" value={str(fiche.identity?.birth_year)} />
         <Row label="Sexe" value={str(fiche.identity?.gender)} />
         <Row label="Grade / ceinture" value={p.kyu} />
-        <Row label="Licence expire" value={p.license_expiry} />
+        {p.license_expiry ? (
+          <View style={styles.licRow}>
+            <Text style={styles.licLabel}>Licence expire</Text>
+            <Text style={[styles.licValue, expired && styles.licExpired]}>
+              {p.license_expiry}{expired ? '  ⚠ EXPIRÉE' : ''}
+            </Text>
+          </View>
+        ) : null}
         <Row label="Visite médicale" value={p.medical_validity} />
       </Card>
 
-      {/* Parents / responsables */}
+      {/* Responsables */}
       {(p.parents ?? []).length > 0 && (
         <Card>
           <Subtitle>Responsables</Subtitle>
@@ -140,10 +160,15 @@ function str(v: unknown): string {
 }
 
 const styles = StyleSheet.create({
+  titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm },
   emergency: { borderColor: colors.success, borderWidth: 2 },
   alert: { backgroundColor: colors.red, borderColor: colors.red },
   phone: { fontSize: 24, fontWeight: '800', color: colors.success },
   link: { fontSize: 16, color: colors.info, fontWeight: '600', paddingVertical: 2 },
   parent: { gap: 2, paddingVertical: spacing.xs, borderTopWidth: 1, borderTopColor: colors.border },
   groups: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  licRow: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.lg, paddingVertical: 3 },
+  licLabel: { fontSize: 14, color: colors.textMuted },
+  licValue: { fontSize: 14, color: colors.textPrimary, fontWeight: '600', flex: 1, textAlign: 'right' },
+  licExpired: { color: colors.red, fontWeight: '800' },
 });

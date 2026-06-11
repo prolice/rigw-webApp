@@ -4,6 +4,7 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
+  StyleProp,
   StyleSheet,
   Text,
   TextStyle,
@@ -14,21 +15,22 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, radius, spacing } from '@/theme/colors';
 
 // ===== Texte =====
-export function Title({ children, style }: { children: React.ReactNode; style?: TextStyle }) {
+type TextProps = { children: React.ReactNode; style?: StyleProp<TextStyle> };
+export function Title({ children, style }: TextProps) {
   return <Text style={[styles.title, style]}>{children}</Text>;
 }
-export function Subtitle({ children, style }: { children: React.ReactNode; style?: TextStyle }) {
+export function Subtitle({ children, style }: TextProps) {
   return <Text style={[styles.subtitle, style]}>{children}</Text>;
 }
-export function Muted({ children, style }: { children: React.ReactNode; style?: TextStyle }) {
+export function Muted({ children, style }: TextProps) {
   return <Text style={[styles.muted, style]}>{children}</Text>;
 }
-export function Body({ children, style }: { children: React.ReactNode; style?: TextStyle }) {
+export function Body({ children, style }: TextProps) {
   return <Text style={[styles.body, style]}>{children}</Text>;
 }
 
 // ===== Carte =====
-export function Card({ children, style }: { children: React.ReactNode; style?: ViewStyle }) {
+export function Card({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
   return <View style={[styles.card, style]}>{children}</View>;
 }
 
@@ -72,7 +74,7 @@ export function Button({
   variant?: 'primary' | 'outline' | 'ghost';
   loading?: boolean;
   disabled?: boolean;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 }) {
   const isPrimary = variant === 'primary';
   const isOutline = variant === 'outline';
