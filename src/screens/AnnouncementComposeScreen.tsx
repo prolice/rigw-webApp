@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { Body, Button, Card, Muted, Screen, Subtitle, Title } from '@/components/UI';
-import { createAnnouncement, listDojos } from '@/api/rigw';
+import { createAnnouncement, listDojos, uploadAnnouncementImage } from '@/api/rigw';
 import type { AnnouncementTarget } from '@/types';
 import { ApiError } from '@/api/client';
 import { colors, radius, spacing } from '@/theme/colors';
@@ -21,6 +22,10 @@ export default function AnnouncementComposeScreen() {
   const [target, setTarget] = useState<AnnouncementTarget>('all');
   const [selectedDojos, setSelectedDojos] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
+
+  const [imageUri, setImageUri] = useState<string | null>(null);
+  const [imageId, setImageId] = useState<number | null>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -49,6 +54,44 @@ export default function AnnouncementComposeScreen() {
     setContent('');
     setTarget('all');
     setSelectedDojos([]);
+    setImageUri(null);
+    setImageId(null);
+  }
+
+  async function pickImage() {
+    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) {
+      Alert.alert('Accès refusé', "Autorisez l'accès aux photos pour joindre une image.");
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      quality: 0.8,
+    });
+    if (result.canceled || !result.assets?.length) return;
+
+    const asset = result.assets[0];
+    setImageUri(asset.uri);
+    setImageId(null);
+    setUploadingImage(true);
+    try {
+      const media = await uploadAnnouncementImage({
+        uri: asset.uri,
+        name: asset.fileName ?? `annonce-${Date.now()}.jpg`,
+        type: asset.mimeType ?? 'image/jpeg',
+      });
+      setImageId(media.id);
+    } catch (e) {
+      setImageUri(null);
+      Alert.alert('Échec', e instanceof ApiError ? e.message : "Envoi de l'image impossible.");
+    } finally {
+      setUploadingImage(false);
+    }
+  }
+
+  function removeImage() {
+    setImageUri(null);
+    setImageId(null);
   }
 
   async function submit() {
@@ -59,6 +102,10 @@ export default function AnnouncementComposeScreen() {
     }
     if (target === 'dojos' && selectedDojos.length === 0) {
       Alert.alert('Aucun dojo', 'Sélectionnez au moins un dojo, ou ciblez « Tous les membres ».');
+      return;
+    }
+    if (uploadingImage) {
+      Alert.alert('Image en cours', "Patientez la fin de l'envoi de l'image.");
       return;
     }
 
@@ -80,6 +127,7 @@ export default function AnnouncementComposeScreen() {
                 content: content.trim(),
                 target,
                 dojos: target === 'dojos' ? selectedDojos : [],
+                image_id: imageId ?? undefined,
               });
               reset();
               Alert.alert('Annonce publiée', 'La notification a été envoyée aux destinataires.');
@@ -128,6 +176,36 @@ export default function AnnouncementComposeScreen() {
             multiline
           />
         </View>
+      </Card>
+
+      <Card>
+        <Subtitle>Image (optionnel)</Subtitle>
+        <Muted>Jointe à la notification (visible sur Android) et affichée dans l’annonce.</Muted>
+        {imageUri ? (
+          <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
+            <Image source={{ uri: imageUri }} style={styles.preview} resizeMode="cover" />
+            {uploadingImage ? (
+              <View style={styles.uploadRow}>
+                <ActivityIndicator color={colors.red} />
+                <Muted>Envoi de l’image…</Muted>
+              </View>
+            ) : (
+              <Muted>{imageId ? 'Image prête à être jointe.' : 'Image non envoyée.'}</Muted>
+            )}
+            <View style={styles.chipRow}>
+              <Pressable onPress={pickImage} style={styles.chip} disabled={uploadingImage}>
+                <Text style={styles.chipText}>Changer</Text>
+              </Pressable>
+              <Pressable onPress={removeImage} style={styles.chip} disabled={uploadingImage}>
+                <Text style={styles.chipText}>Retirer</Text>
+              </Pressable>
+            </View>
+          </View>
+        ) : (
+          <Pressable onPress={pickImage} style={styles.addImage}>
+            <Text style={styles.addImageText}>+ Ajouter une image</Text>
+          </Pressable>
+        )}
       </Card>
 
       <Card>
@@ -180,6 +258,23 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
   },
   multiline: { minHeight: 96, textAlignVertical: 'top' },
+  preview: {
+    width: '100%',
+    height: 170,
+    borderRadius: radius.md,
+    backgroundColor: colors.border,
+  },
+  uploadRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  addImage: {
+    marginTop: spacing.sm,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    paddingVertical: spacing.lg,
+    alignItems: 'center',
+  },
+  addImageText: { color: colors.red, fontWeight: '700', fontSize: 15 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: {
     paddingHorizontal: spacing.md,

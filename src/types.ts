@@ -179,6 +179,8 @@ export interface RigwAnnouncementInput {
   content: string;
   target: AnnouncementTarget;
   dojos: string[];
+  /** ID d'attachement WP de l'image jointe (cf. uploadAnnouncementImage). */
+  image_id?: number;
 }
 
 /** Annonce renvoyée par l'API (format complet). */
@@ -191,4 +193,14 @@ export interface RigwAnnouncement {
   published_at: number;
   read: boolean;
   content_html?: string;
+  image_url?: string;
+  image_thumb?: string;
+}
+
+/** Réponse de POST /rigw/v1/announcements/media. */
+export interface UploadedMedia {
+  id: number;
+  url: string;
+  thumb: string;
+  full: string;
 }
