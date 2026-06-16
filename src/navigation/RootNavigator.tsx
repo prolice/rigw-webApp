@@ -11,6 +11,7 @@ import FichesScreen from '@/screens/FichesScreen';
 import FicheDetailScreen from '@/screens/FicheDetailScreen';
 import FicheEditScreen from '@/screens/FicheEditScreen';
 import CompetitionsScreen from '@/screens/CompetitionsScreen';
+import AnnouncementComposeScreen from '@/screens/AnnouncementComposeScreen';
 import ProfileScreen from '@/screens/ProfileScreen';
 import type { FichesStackParamList } from '@/navigation/types';
 import { colors } from '@/theme/colors';
@@ -83,6 +84,13 @@ function MainTabs() {
         component={CompetitionsScreen}
         options={{ tabBarIcon: ({ color }) => <TabIcon icon="🏆" color={color} /> }}
       />
+      {canFiches && (
+        <Tabs.Screen
+          name="Annonces"
+          component={AnnouncementComposeScreen}
+          options={{ tabBarIcon: ({ color }) => <TabIcon icon="📣" color={color} /> }}
+        />
+      )}
       <Tabs.Screen
         name="Profil"
         component={ProfileScreen}

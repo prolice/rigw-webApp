@@ -169,3 +169,26 @@ export interface JccRegistration {
   title: WpRendered;
   meta?: Record<string, unknown>;
 }
+
+// ===== RIGW Members — annonces (plugin rigw-members, rigw/v1) =====
+export type AnnouncementTarget = 'all' | 'dojos';
+
+/** Corps envoyé à POST /rigw/v1/announcements. */
+export interface RigwAnnouncementInput {
+  title: string;
+  content: string;
+  target: AnnouncementTarget;
+  dojos: string[];
+}
+
+/** Annonce renvoyée par l'API (format complet). */
+export interface RigwAnnouncement {
+  id: number;
+  title: string;
+  excerpt: string;
+  target: AnnouncementTarget;
+  dojos: string[];
+  published_at: number;
+  read: boolean;
+  content_html?: string;
+}
